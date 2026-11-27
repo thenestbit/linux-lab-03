@@ -1,0 +1,4 @@
+/dev/vda / ext4 defaults 0 1
+UUID=60cfed32-313c-48a9-a1da-34b21fc21ecc /mnt/vol05 ext4 defaults,nofail,x-systemd.device-timeout=8s 0 2
+UUID=10cc55ae-ecd7-48b6-9629-02dd5609aa60 /mnt/vol06 ext4 defaults,nofail,x-systemd.device-timeout=8s 0 2
+UUID=68aac86f-b7de-4d4c-92be-8cc69da691d6 /mnt/vol7 ext4 defaults,nofail,x-systemd.device-timeout=8s 0 2

@@ -1,0 +1,377 @@
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       before-disk-attachment      0 B 2026-11-27 16:42:41  0000:00:00.000          0
+=== LAB3 PHASE setup ===
+Linux 6.12.118+deb13-arm64
+$ /root/disksinfo.sh
+Диск           Байты Сектор, Б   Секторы
+vda                2415919104          512          4718592
+vdb                2147483648          512          4194304
+vdc                2147483648          512          4194304
+vdd                2147483648          512          4194304
+vde                2147483648          512          4194304
+vdf                2147483648          512          4194304
+vdg                2147483648          512          4194304
+vdh                2147483648          512          4194304
+vdi                2147483648          512          4194304
+=== PART 1 ===
+Welcome to fdisk (util-linux 2.41.5).
+Changes will remain in memory only, until you decide to write them.
+Be careful before using the write command.
+Device does not contain a recognized partition table.
+Created a new DOS (MBR) disklabel with disk identifier 0x7c95a59e.
+Command (m for help): Created a new GPT disklabel (GUID: D60D7767-FE59-426D-AC43-E2EFFCA10D03).
+Command (m for help): Partition number (1-128, default 1): First sector (2048-4194270, default 2048): Last sector, +/-sectors or +/-size{K,M,G,T,P} (2048-4194270, default 4192255):
+Created a new partition 1 of type 'Linux filesystem' and of size 1 GiB.
+Command (m for help): The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncing disks.
+$ df -h -t ext4
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda        2.2G  455M  1.6G  22% /
+/dev/vdb1       974M  284K  906M   1% /mount/disk1
+=== PART 2 ===
+Filesystem magic number:  0xEF53
+Filesystem state:         clean
+Inode count:              147456
+Block count:              589824
+Reserved block count:     29491
+Free blocks:              448250
+Free inodes:              132491
+Block size:               4096
+Last write time:          Fri Nov 27 16:42:47 2026
+Mount count:              1
+First inode:              11
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda        2.2G  455M  1.6G  22% /
+$ df -i /
+Filesystem     Inodes IUsed  IFree IUse% Mounted on
+/dev/vda       147456 14976 132480   11% /
+$ tune2fs -m 3 /dev/vda
+tune2fs 1.47.2 (1-Jan-2025)
+Setting reserved blocks percentage to 3% (17694 blocks)
+Reserved block count:     17694
+First inode:              11
+=== PART 3 ===
+$ fdisk -l /dev/vdb
+Disk /dev/vdb: 2 GiB, 2147483648 bytes, 4194304 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: D60D7767-FE59-426D-AC43-E2EFFCA10D03
+Device     Start     End Sectors Size Type
+/dev/vdb1   2048 2099199 2097152   1G Linux filesystem
+Welcome to fdisk (util-linux 2.41.5).
+Changes will remain in memory only, until you decide to write them.
+Be careful before using the write command.
+Command (m for help): Selected partition 1
+Partition 1 has been deleted.
+Command (m for help): Partition number (1-128, default 1): First sector (2048-4194270, default 2048): Last sector, +/-sectors or +/-size{K,M,G,T,P} (2048-4194270, default 4192255):
+Created a new partition 1 of type 'Linux filesystem' and of size 2 GiB.
+Partition #1 contains a ext4 signature.
+Command (m for help): N: unknown command
+Command (m for help):
+The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncing disks.
+$ fdisk -l /dev/vdb
+Disk /dev/vdb: 2 GiB, 2147483648 bytes, 4194304 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: D60D7767-FE59-426D-AC43-E2EFFCA10D03
+Device     Start     End Sectors Size Type
+/dev/vdb1   2048 4192255 4190208   2G Linux filesystem
+$ df -h /mount/disk1
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdb1       974M  284K  906M   1% /mount/disk1
+/dev/vdb1: 13/65536 files (0.0% non-contiguous), 13020/262144 blocks
+$ resize2fs /dev/vdb1
+resize2fs 1.47.2 (1-Jan-2025)
+Resizing the filesystem on /dev/vdb1 to 523776 (4k) blocks.
+The filesystem on /dev/vdb1 is now 523776 (4k) blocks long.
+$ df -h /mount/disk1
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdb1       2.0G  284K  1.9G   1% /mount/disk1
+=== PART 4 ===
+$ /root/disksinfo.sh
+Диск           Байты Сектор, Б   Секторы
+vda                2415919104          512          4718592
+vdb                2147483648          512          4194304
+vdc                2147483648          512          4194304
+vdd                2147483648          512          4194304
+vde                2147483648          512          4194304
+vdf                2147483648          512          4194304
+vdg                2147483648          512          4194304
+vdh                2147483648          512          4194304
+vdi                2147483648          512          4194304
+$ pvcreate /dev/vdc /dev/vdd /dev/vde /dev/vdf /dev/vdg /dev/vdh /dev/vdi
+  Physical volume "/dev/vdc" successfully created.
+  Physical volume "/dev/vdd" successfully created.
+  Physical volume "/dev/vde" successfully created.
+  Physical volume "/dev/vdf" successfully created.
+  Physical volume "/dev/vdg" successfully created.
+  Physical volume "/dev/vdh" successfully created.
+  Physical volume "/dev/vdi" successfully created.
+$ vgcreate gr01 /dev/vdc /dev/vdd
+  Volume group "gr01" successfully created
+$ lvcreate -l 100%FREE -n vol01 gr01
+  Logical volume "vol01" created.
+=== LINEAR ===
+$ lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS /dev/vdc /dev/vdd
+NAME         SIZE TYPE FSTYPE      MOUNTPOINTS
+vdc            2G disk LVM2_member
+`-gr01-vol01   4G lvm  ext4        /mnt/vol05
+vdd            2G disk LVM2_member
+`-gr01-vol01   4G lvm  ext4        /mnt/vol05
+$ vgs -o vg_name,vg_size,vg_free,vg_extent_size
+  VG   VSize VFree Ext
+  gr01 3.99g    0  4.00m
+$ lvs -a -o vg_name,lv_name,lv_size,segtype,devices
+  VG   LV    LSize Type   Devices
+  gr01 vol01 3.99g linear /dev/vdc(0)
+  gr01 vol01 3.99g linear /dev/vdd(0)
+$ df -h -t ext4
+Filesystem              Size  Used Avail Use% Mounted on
+/dev/vda                2.2G  455M  1.7G  22% /
+/dev/vdb1               2.0G  284K  1.9G   1% /mount/disk1
+/dev/mapper/gr01-vol01  3.9G  1.1M  3.7G   1% /mnt/vol05
+$ vgcreate grstripe /dev/vde /dev/vdf
+  Volume group "grstripe" successfully created
+$ lvcreate -i 2 -I 64 -l 100%FREE -n vol01 grstripe
+  Logical volume "vol01" created.
+=== STRIPED ===
+$ lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS /dev/vde /dev/vdf
+NAME             SIZE TYPE FSTYPE      MOUNTPOINTS
+vde                2G disk LVM2_member
+`-grstripe-vol01   4G lvm  ext4        /mnt/vol06
+vdf                2G disk LVM2_member
+`-grstripe-vol01   4G lvm  ext4        /mnt/vol06
+$ vgs -o vg_name,vg_size,vg_free,vg_extent_size
+  VG       VSize VFree Ext
+  gr01     3.99g    0  4.00m
+  grstripe 3.99g    0  4.00m
+$ lvs -a -o vg_name,lv_name,lv_size,segtype,devices
+  VG       LV    LSize Type    Devices
+  gr01     vol01 3.99g linear  /dev/vdc(0)
+  gr01     vol01 3.99g linear  /dev/vdd(0)
+  grstripe vol01 3.99g striped /dev/vde(0),/dev/vdf(0)
+$ df -h -t ext4
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/vda                    2.2G  455M  1.7G  22% /
+/dev/vdb1                   2.0G  284K  1.9G   1% /mount/disk1
+/dev/mapper/gr01-vol01      3.9G  1.1M  3.7G   1% /mnt/vol05
+/dev/mapper/grstripe-vol01  3.9G  1.1M  3.7G   1% /mnt/vol06
+$ vgcreate gr02 /dev/vdg /dev/vdh
+  Volume group "gr02" successfully created
+$ lvcreate --type raid1 -m 1 -L 1900M -n vol02 gr02
+  Logical volume "vol02" created.
+=== RAID1 ===
+$ lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS /dev/vdg /dev/vdh
+NAME                   SIZE TYPE FSTYPE      MOUNTPOINTS
+vdg                      2G disk LVM2_member
+|-gr02-vol02_rmeta_0     4M lvm
+| `-gr02-vol02         1.9G lvm  ext4        /mnt/vol7
+`-gr02-vol02_rimage_0  1.9G lvm
+  `-gr02-vol02         1.9G lvm  ext4        /mnt/vol7
+vdh                      2G disk LVM2_member
+|-gr02-vol02_rmeta_1     4M lvm
+| `-gr02-vol02         1.9G lvm  ext4        /mnt/vol7
+`-gr02-vol02_rimage_1  1.9G lvm
+  `-gr02-vol02         1.9G lvm  ext4        /mnt/vol7
+$ vgs -o vg_name,vg_size,vg_free,vg_extent_size
+  VG       VSize VFree   Ext
+  gr01     3.99g      0  4.00m
+  gr02     3.99g 280.00m 4.00m
+  grstripe 3.99g      0  4.00m
+$ lvs -a -o vg_name,lv_name,lv_size,segtype,devices
+  VG       LV               LSize  Type    Devices
+  gr01     vol01             3.99g linear  /dev/vdc(0)
+  gr01     vol01             3.99g linear  /dev/vdd(0)
+  gr02     vol02            <1.86g raid1   vol02_rimage_0(0),vol02_rimage_1(0)
+  gr02     [vol02_rimage_0] <1.86g linear  /dev/vdg(1)
+  gr02     [vol02_rimage_1] <1.86g linear  /dev/vdh(1)
+  gr02     [vol02_rmeta_0]   4.00m linear  /dev/vdg(0)
+  gr02     [vol02_rmeta_1]   4.00m linear  /dev/vdh(0)
+  grstripe vol01             3.99g striped /dev/vde(0),/dev/vdf(0)
+$ df -h -t ext4
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/vda                    2.2G  455M  1.7G  22% /
+/dev/vdb1                   2.0G  284K  1.9G   1% /mount/disk1
+/dev/mapper/gr01-vol01      3.9G  1.1M  3.7G   1% /mnt/vol05
+/dev/mapper/grstripe-vol01  3.9G  1.1M  3.7G   1% /mnt/vol06
+/dev/mapper/gr02-vol02      1.8G  500K  1.7G   1% /mnt/vol7
+$ lvs -o lv_name,lv_attr,copy_percent gr02/vol02
+  LV    Attr       Cpy%Sync
+  vol02 rwi-aor--- 100.00
+=== EXTEND ===
+$ vgextend gr01 /dev/vdi
+  Volume group "gr01" successfully extended
+$ lvextend -l +100%FREE /dev/gr01/vol01
+  Size of logical volume gr01/vol01 changed from 3.99 GiB (1022 extents) to <5.99 GiB (1533 extents).
+  Logical volume gr01/vol01 successfully resized.
+$ resize2fs /dev/gr01/vol01
+resize2fs 1.47.2 (1-Jan-2025)
+Filesystem at /dev/gr01/vol01 is mounted on /mnt/vol05; on-line resizing required
+old_desc_blocks = 1, new_desc_blocks = 1
+The filesystem on /dev/gr01/vol01 is now 1569792 (4k) blocks long.
+$ lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS /dev/vdi
+NAME         SIZE TYPE FSTYPE      MOUNTPOINTS
+vdi            2G disk LVM2_member
+`-gr01-vol01   6G lvm  ext4        /mnt/vol05
+$ vgs -o vg_name,vg_size,vg_free,vg_extent_size
+  VG       VSize  VFree   Ext
+  gr01     <5.99g      0  4.00m
+  gr02      3.99g 280.00m 4.00m
+  grstripe  3.99g      0  4.00m
+$ lvs -a -o vg_name,lv_name,lv_size,segtype,devices
+  VG       LV               LSize  Type    Devices
+  gr01     vol01            <5.99g linear  /dev/vdc(0)
+  gr01     vol01            <5.99g linear  /dev/vdd(0)
+  gr01     vol01            <5.99g linear  /dev/vdi(0)
+  gr02     vol02            <1.86g raid1   vol02_rimage_0(0),vol02_rimage_1(0)
+  gr02     [vol02_rimage_0] <1.86g linear  /dev/vdg(1)
+  gr02     [vol02_rimage_1] <1.86g linear  /dev/vdh(1)
+  gr02     [vol02_rmeta_0]   4.00m linear  /dev/vdg(0)
+  gr02     [vol02_rmeta_1]   4.00m linear  /dev/vdh(0)
+  grstripe vol01             3.99g striped /dev/vde(0),/dev/vdf(0)
+$ df -h -t ext4
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/vda                    2.2G  455M  1.7G  22% /
+/dev/vdb1                   2.0G  284K  1.9G   1% /mount/disk1
+/dev/mapper/gr01-vol01      5.9G  1.1M  5.6G   1% /mnt/vol05
+/dev/mapper/grstripe-vol01  3.9G  1.1M  3.7G   1% /mnt/vol06
+/dev/mapper/gr02-vol02      1.8G  500K  1.7G   1% /mnt/vol7
+=== FSTAB ===
+$ lvmconfig --type current activation/activation_mode
+activation_mode="complete"
+$ cat /etc/fstab
+/dev/vda / ext4 defaults 0 1
+UUID=60cfed32-313c-48a9-a1da-34b21fc21ecc /mnt/vol05 ext4 defaults,nofail,x-systemd.device-timeout=8s 0 2
+UUID=10cc55ae-ecd7-48b6-9629-02dd5609aa60 /mnt/vol06 ext4 defaults,nofail,x-systemd.device-timeout=8s 0 2
+UUID=68aac86f-b7de-4d4c-92be-8cc69da691d6 /mnt/vol7 ext4 defaults,nofail,x-systemd.device-timeout=8s 0 2
+$ mount -av
+/                        : ignored
+/mnt/vol05               : successfully mounted
+/mnt/vol06               : successfully mounted
+/mnt/vol7                : successfully mounted
+$ findmnt -t ext4
+TARGET         SOURCE                     FSTYPE OPTIONS
+/              /dev/vda                   ext4   rw,relatime
+|-/mount/disk1 /dev/vdb1                  ext4   rw,relatime
+|-/mnt/vol05   /dev/mapper/gr01-vol01     ext4   rw,relatime
+|-/mnt/vol06   /dev/mapper/grstripe-vol01 ext4   rw,relatime,stripe=32
+`-/mnt/vol7    /dev/mapper/gr02-vol02     ext4   rw,relatime
+=== LAB3 DONE setup ===
+Snapshot list:
+ID      TAG               VM_SIZE                DATE        VM_CLOCK     ICOUNT
+1       before-disk-attachment      0 B 2026-11-27 16:42:41  0000:00:00.000          0
+2       before-mirror-failure      0 B 2026-11-27 16:43:22  0000:00:00.000          0
+=== LAB3 PHASE failure ===
+Linux 6.12.118+deb13-arm64
+=== RAID1 FAILURE ===
+/mnt/vol7 is not mounted after boot
+  WARNING: VG gr02 is missing PV IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx (last written to /dev/vdh).
+PV /dev/vdg online, VG gr02 incomplete (need 1).
+Timed out waiting for device dev-disk-by\x2duuid-68aac86f\x2db7de\x2d4d4c\x2d92be\x2d8cc69da691d6.device - /dev/disk/by-uuid/68aac86f-b7de-4d4c-92be-8cc69da691d6.
+Dependency failed for mnt-vol7.mount - /mnt/vol7.
+mnt-vol7.mount: Job mnt-vol7.mount/start failed with result 'dependency'.
+Dependency failed for systemd-fsck@dev-disk-by\x2duuid-68aac86f\x2db7de\x2d4d4c\x2d92be\x2d8cc69da691d6.service - File System Check on /dev/disk/by-uuid/68aac86f-b7de-4d4c-92be-8cc69da691d6.
+/mnt/vol7 is not mounted after boot
+$ pvs
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: VG gr02 is missing PV IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx (last written to /dev/vdh).
+  PV         VG       Fmt  Attr PSize  PFree
+  /dev/vdc   gr01     lvm2 a--  <2.00g      0
+  /dev/vdd   gr01     lvm2 a--  <2.00g      0
+  /dev/vde   grstripe lvm2 a--  <2.00g      0
+  /dev/vdf   grstripe lvm2 a--  <2.00g      0
+  /dev/vdg   gr02     lvm2 a--  <2.00g 140.00m
+  /dev/vdh   gr01     lvm2 a--  <2.00g      0
+  [unknown]  gr02     lvm2 a-m  <2.00g 140.00m
+$ lvs -a -o lv_name,lv_attr,devices gr02
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: VG gr02 is missing PV IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx (last written to /dev/vdh).
+  LV               Attr       Devices
+  vol02            rwi---r-p- vol02_rimage_0(0),vol02_rimage_1(0)
+  [vol02_rimage_0] Iwi---r--- /dev/vdg(1)
+  [vol02_rimage_1] Iwi---r-p- [unknown](1)
+  [vol02_rmeta_0]  ewi---r--- /dev/vdg(0)
+  [vol02_rmeta_1]  ewi---r-p- [unknown](0)
+$ lvchange -ay --activationmode degraded /dev/gr02/vol02
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: VG gr02 is missing PV IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx (last written to /dev/vdh).
+$ mount /dev/gr02/vol02 /mnt/vol7
+$ cat /mnt/vol7/test.txt
+LVM RAID1 test file
+$ pvcreate /dev/vdi
+  Physical volume "/dev/vdi" successfully created.
+$ vgextend gr02 /dev/vdi
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: VG gr02 is missing PV IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx (last written to /dev/vdh).
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  Volume group "gr02" successfully extended
+$ lvconvert --repair -y /dev/gr02/vol02 /dev/vdi
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: VG gr02 is missing PV IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx (last written to [unknown]).
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  Faulty devices in gr02/vol02 successfully replaced.
+$ vgreduce --removemissing gr02
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  WARNING: VG gr02 is missing PV IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx (last written to [unknown]).
+  WARNING: Couldn't find device with uuid IhKtI0-AqlZ-Xhm9-Xf3d-zvG6-M47d-waeXTx.
+  Wrote out consistent volume group gr02.
+$ lvs -a -o lv_name,lv_attr,copy_percent,devices gr02
+  LV               Attr       Cpy%Sync Devices
+  vol02            rwi-aor--- 100.00   vol02_rimage_0(0),vol02_rimage_1(0)
+  [vol02_rimage_0] iwi-aor---          /dev/vdg(1)
+  [vol02_rimage_1] iwi-aor---          /dev/vdi(1)
+  [vol02_rmeta_0]  ewi-aor---          /dev/vdg(0)
+  [vol02_rmeta_1]  ewi-aor---          /dev/vdi(0)
+$ cat /mnt/vol7/test.txt
+LVM RAID1 test file
+=== LAB3 DONE failure ===
+=== LAB3 PHASE copy ===
+Linux 6.12.118+deb13-arm64
+=== LVM SNAPSHOT ===
+$ findmnt -t ext4
+TARGET       SOURCE                     FSTYPE OPTIONS
+/            /dev/vda                   ext4   rw,relatime
+|-/mnt/vol05 /dev/mapper/gr01-vol01     ext4   rw,relatime
+|-/mnt/vol06 /dev/mapper/grstripe-vol01 ext4   rw,relatime,stripe=32
+`-/mnt/vol7  /dev/mapper/gr02-vol02     ext4   rw,relatime
+$ vgextend gr01 /dev/vdj
+  Physical volume "/dev/vdj" successfully created.
+  Volume group "gr01" successfully extended
+$ lvcreate -L 1G -s -n before /dev/gr01/vol01
+  Logical volume "before" created.
+$ mount -o ro,noload /dev/gr01/before /mnt/snapshot
+$ cat /mnt/snapshot/updates.txt
+2026-11-27 16:44:21 +0000
+2026-11-27 16:44:24 +0000
+$ cat /mnt/vol05/updates.txt
+2026-11-27 16:44:21 +0000
+2026-11-27 16:44:24 +0000
+2026-11-27 16:44:27 +0000
+2026-11-27 16:44:30 +0000
+--- /mnt/snapshot/updates.txt	2026-11-27 16:44:24.776000000 +0000
++++ /mnt/vol05/updates.txt	2026-11-27 16:44:30.876000000 +0000
+@@ -1,2 +1,4 @@
+ 2026-11-27 16:44:21 +0000
+ 2026-11-27 16:44:24 +0000
++2026-11-27 16:44:27 +0000
++2026-11-27 16:44:30 +0000
+$ lvs -o lv_name,lv_size,origin,data_percent gr01
+  LV     LSize  Origin Data%
+  before  1.00g vol01  0.01
+  vol01  <5.99g
+$ umount /mnt/snapshot
+$ lvremove -y /dev/gr01/before
+  Logical volume "before" successfully removed.
+=== LAB3 DONE copy ===
